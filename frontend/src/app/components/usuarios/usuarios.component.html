@@ -1,0 +1,76 @@
+<div class="container mt-5">
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <h1>Gestion de Usuarios</h1>
+      <button class="btn btn-primary" (click)="toggleFormulario()">
+        {{ mostrarFormulario ? 'Cancelar' : 'Nuevo Usuario' }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="mostrarFormulario" class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">{{ editando ? 'Editar Usuario' : 'Nuevo Usuario' }}</h5>
+      <form (ngSubmit)="crearUsuario()">
+        <div class="mb-3">
+          <label class="form-label">Nombre</label>
+          <input type="text" class="form-control" [(ngModel)]="nuevoFormulario.nombre" name="nombre" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" [(ngModel)]="nuevoFormulario.email" name="email" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Contrasena</label>
+          <input type="password" class="form-control" [(ngModel)]="nuevoFormulario.password" name="password" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Rol</label>
+          <select class="form-control" [(ngModel)]="nuevoFormulario.rol" name="rol">
+            <option value="estudiante">Estudiante</option>
+            <option value="instructor">Instructor</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-success">{{ editando ? 'Actualizar' : 'Guardar' }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="cargando" class="alert alert-info">Cargando...</div>
+
+  <div class="row">
+    <div class="col-md-12">
+      <div *ngIf="usuarios.length === 0 && !cargando" class="alert alert-warning">
+        No hay usuarios registrados
+      </div>
+
+      <table *ngIf="usuarios.length > 0" class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let usuario of usuarios">
+            <td>{{ usuario.nombre }}</td>
+            <td>{{ usuario.email }}</td>
+            <td><span class="badge bg-info">{{ usuario.rol }}</span></td>
+            <td>
+              <button class="btn btn-warning btn-sm" (click)="editarUsuario(usuario._id)">Editar</button>
+              <button class="btn btn-danger btn-sm" (click)="eliminarUsuario(usuario._id)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

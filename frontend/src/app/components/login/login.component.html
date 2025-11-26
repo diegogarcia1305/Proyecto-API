@@ -1,0 +1,139 @@
+<div class="container-fluid min-vh-100 d-flex align-items-center bg-light">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card shadow-lg">
+          <div class="card-body p-5">
+            <!-- Header -->
+            <div class="text-center mb-4">
+              <h1 class="h2 mb-2">AULAX LMS</h1>
+              <p class="text-muted">Sistema de gestion de cursos</p>
+            </div>
+
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-4" role="tablist">
+              <li class="nav-item">
+                <button 
+                  class="nav-link" 
+                  [ngClass]="{'active': modo === 'login'}"
+                  (click)="cambiarModo('login')">
+                  Iniciar Sesion
+                </button>
+              </li>
+              <li class="nav-item">
+                <button 
+                  class="nav-link"
+                  [ngClass]="{'active': modo === 'registro'}"
+                  (click)="cambiarModo('registro')">
+                  Registrarse
+                </button>
+              </li>
+            </ul>
+
+            <!-- Mensajes -->
+            <div *ngIf="error" class="alert alert-danger alert-dismissible fade show">
+              {{ error }}
+              <button type="button" class="btn-close" (click)="error = ''"></button>
+            </div>
+
+            <div *ngIf="mensaje" class="alert alert-success alert-dismissible fade show">
+              {{ mensaje }}
+            </div>
+
+            <!-- MODO LOGIN -->
+            <form *ngIf="modo === 'login'" (ngSubmit)="login()">
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input 
+                  type="email" 
+                  class="form-control" 
+                  [(ngModel)]="formulario.email" 
+                  name="email"
+                  placeholder="tu@email.com"
+                  required>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label">Contrasena</label>
+                <input 
+                  type="password" 
+                  class="form-control" 
+                  [(ngModel)]="formulario.password" 
+                  name="password"
+                  placeholder="Tu contrasena"
+                  required>
+              </div>
+
+              <button 
+                type="submit" 
+                class="btn btn-primary w-100" 
+                [disabled]="cargando">
+                {{ cargando ? 'Cargando...' : 'Iniciar Sesion' }}
+              </button>
+            </form>
+
+            <!-- MODO REGISTRO -->
+            <form *ngIf="modo === 'registro'" (ngSubmit)="registrarse()">
+              <div class="mb-3">
+                <label class="form-label">Nombre</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  [(ngModel)]="formulario.nombre" 
+                  name="nombre"
+                  placeholder="Tu nombre"
+                  required>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input 
+                  type="email" 
+                  class="form-control" 
+                  [(ngModel)]="formulario.email" 
+                  name="email"
+                  placeholder="tu@email.com"
+                  required>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Contrasena</label>
+                <input 
+                  type="password" 
+                  class="form-control" 
+                  [(ngModel)]="formulario.password" 
+                  name="password"
+                  placeholder="Minimo 6 caracteres"
+                  required>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label">Tipo de Usuario</label>
+                <select 
+                  class="form-control" 
+                  [(ngModel)]="formulario.rol" 
+                  name="rol">
+                  <option value="estudiante">Estudiante - Ver cursos</option>
+                  <option value="instructor">Instructor - Crear cursos</option>
+                  <option value="admin">Administrador - Control total</option>
+                </select>
+              </div>
+
+              <button 
+                type="submit" 
+                class="btn btn-success w-100" 
+                [disabled]="cargando">
+                {{ cargando ? 'Cargando...' : 'Crear Cuenta' }}
+              </button>
+            </form>
+
+            <!-- Footer -->
+            <div class="text-center mt-4 text-muted small">
+              <p>Sistema seguro de gestion de cursos online</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

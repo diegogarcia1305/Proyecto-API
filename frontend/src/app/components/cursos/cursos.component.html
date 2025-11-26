@@ -1,0 +1,182 @@
+<div class="container mt-4">
+  <!-- HEADER -->
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <h2>Cursos</h2>
+    </div>
+  </div>
+
+  <!-- MENSAJES -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="mensaje" class="alert alert-success alert-dismissible fade show">
+    {{ mensaje }}
+    <button type="button" class="btn-close" (click)="mensaje = ''"></button>
+  </div>
+
+  <!-- TABS PARA ESTUDIANTES -->
+  <div *ngIf="usuarioRol === 'estudiante'" class="mb-4">
+    <ul class="nav nav-tabs">
+      <li class="nav-item">
+        <button class="nav-link" [ngClass]="{'active': tabActiva === 'disponibles'}" (click)="tabActiva = 'disponibles'">
+          Cursos Disponibles
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" [ngClass]="{'active': tabActiva === 'inscritos'}" (click)="tabActiva = 'inscritos'">
+          Mis Cursos ({{ misCursos.length }})
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <!-- FORMULARIO PARA CREAR CURSOS (INSTRUCTOR/ADMIN) -->
+  <div *ngIf="puedoEditarCursos()" class="mb-4">
+    <button class="btn btn-primary" (click)="toggleFormulario()">
+      {{ mostrarFormulario ? 'Cancelar' : '+ Crear Nuevo Curso' }}
+    </button>
+
+    <div *ngIf="mostrarFormulario" class="card mt-3">
+      <div class="card-body">
+        <h5 class="card-title">{{ editando ? 'Editar Curso' : 'Crear Nuevo Curso' }}</h5>
+        <form (ngSubmit)="crearCurso()">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Nombre *</label>
+                <input type="text" class="form-control" [(ngModel)]="nuevoFormulario.nombre" name="nombre" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Precio *</label>
+                <input type="number" class="form-control" [(ngModel)]="nuevoFormulario.precio" name="precio" required>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Descripcion *</label>
+            <textarea class="form-control" [(ngModel)]="nuevoFormulario.descripcion_corta" name="descripcion_corta" rows="3" required></textarea>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Nivel</label>
+                <select class="form-control" [(ngModel)]="nuevoFormulario.nivel" name="nivel">
+                  <option value="Basico">Basico</option>
+                  <option value="Intermedio">Intermedio</option>
+                  <option value="Avanzado">Avanzado</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Duracion (horas)</label>
+                <input type="number" class="form-control" [(ngModel)]="nuevoFormulario.duracion_horas" name="duracion_horas" min="1">
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success" [disabled]="cargando">
+            {{ cargando ? 'Guardando...' : (editando ? 'Actualizar' : 'Crear Curso') }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- LISTA DE CURSOS DISPONIBLES -->
+  <div *ngIf="tabActiva === 'disponibles' || usuarioRol !== 'estudiante'">
+    <h4 class="mb-3">Cursos Disponibles</h4>
+    
+    <div *ngIf="cargando" class="alert alert-info">Cargando cursos...</div>
+
+    <div *ngIf="!cargando && cursos.length === 0" class="alert alert-warning">
+      No hay cursos disponibles
+    </div>
+
+    <div class="row">
+      <div *ngFor="let curso of cursos" class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">{{ curso.nombre }}</h5>
+            <p class="card-text text-muted">{{ curso.descripcion_corta }}</p>
+            
+            <div class="mb-3">
+              <small class="text-muted">
+                <strong>Instructor:</strong> {{ curso.instructor }}<br>
+                <strong>Nivel:</strong> {{ curso.nivel || 'Basico' }}<br>
+                <strong>Precio:</strong> ${{ curso.precio }}
+              </small>
+            </div>
+
+            <!-- BOTONES PARA ESTUDIANTES -->
+            <div *ngIf="usuarioRol === 'estudiante'" class="btn-group w-100">
+              <button 
+                *ngIf="!estaInscrito(curso._id)"
+                class="btn btn-sm btn-success"
+                (click)="inscribirse(curso._id)"
+                [disabled]="cargando">
+                Inscribirse
+              </button>
+              <button 
+                *ngIf="estaInscrito(curso._id)"
+                class="btn btn-sm btn-warning"
+                (click)="desuscribirse(curso._id)"
+                [disabled]="cargando">
+                Cancelar Inscripcion
+              </button>
+            </div>
+
+            <!-- BOTONES PARA INSTRUCTORES/ADMIN -->
+            <div *ngIf="puedoEditarCursos()" class="btn-group w-100">
+              <button class="btn btn-sm btn-primary" (click)="editarCurso(curso._id)">
+                Editar
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="eliminarCurso(curso._id)">
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIS CURSOS INSCRITOS (ESTUDIANTES) -->
+  <div *ngIf="tabActiva === 'inscritos' && usuarioRol === 'estudiante'">
+    <h4 class="mb-3">Mis Cursos</h4>
+
+    <div *ngIf="misCursos.length === 0" class="alert alert-info">
+      Aun no te has inscrito en ningun curso
+    </div>
+
+    <div class="row">
+      <div *ngFor="let inscripcion of misCursos" class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">{{ inscripcion.curso_id.nombre }}</h5>
+            <p class="card-text">{{ inscripcion.curso_id.descripcion_corta }}</p>
+            
+            <div class="mb-3">
+              <div class="progress mb-2">
+                <div class="progress-bar" [style.width.%]="inscripcion.progreso" role="progressbar">
+                  {{ inscripcion.progreso }}%
+                </div>
+              </div>
+              <small class="text-muted">
+                Lecciones completadas: {{ inscripcion.lecciones_completadas?.length || 0 }}
+              </small>
+            </div>
+
+            <button class="btn btn-sm btn-primary w-100" (click)="goToLecciones(inscripcion.curso_id?._id)">
+              Ver Lecciones
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

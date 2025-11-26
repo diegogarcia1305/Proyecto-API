@@ -1,0 +1,140 @@
+<div class="d-flex" style="height: 100vh;">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" [ngClass]="{'abierta': sidebarAbierta}">
+    <!-- Header Sidebar -->
+    <div class="sidebar-header">
+      <h5>AULAX LMS</h5>
+      <button class="btn-close" (click)="toggleSidebar()" style="display: none;"></button>
+    </div>
+
+    <!-- Menu Principal -->
+    <ul class="nav flex-column">
+      <!-- Inicio -->
+      <li class="nav-item">
+        <button 
+          class="nav-link" 
+          [ngClass]="{'active': menuActivo === 'inicio'}"
+          (click)="seleccionarMenu('inicio')">
+          <i class="bi bi-house-fill"></i> Inicio
+        </button>
+      </li>
+
+      <!-- Cursos (para todos) -->
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [ngClass]="{'active': menuActivo === 'cursos'}"
+          (click)="seleccionarMenu('cursos')">
+          <i class="bi bi-book-fill"></i> Cursos
+        </button>
+      </li>
+
+      <!-- Lecciones (solo si es instructor o admin) -->
+      <li class="nav-item" *ngIf="puedoCrearCursos()">
+        <button 
+          class="nav-link"
+          [ngClass]="{'active': menuActivo === 'lecciones'}"
+          (click)="seleccionarMenu('lecciones')">
+          <i class="bi bi-file-text-fill"></i> Lecciones
+        </button>
+      </li>
+
+      <!-- Usuarios (solo admin) -->
+      <li class="nav-item" *ngIf="esAdmin()">
+        <button 
+          class="nav-link"
+          [ngClass]="{'active': menuActivo === 'usuarios'}"
+          (click)="seleccionarMenu('usuarios')">
+          <i class="bi bi-people-fill"></i> Usuarios
+        </button>
+      </li>
+
+      <!-- Separator -->
+      <hr class="my-3">
+
+      <!-- Perfil -->
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [ngClass]="{'active': menuActivo === 'perfil'}"
+          (click)="seleccionarMenu('perfil')">
+          <i class="bi bi-person-fill"></i> Mi Perfil
+        </button>
+      </li>
+
+      <!-- Cerrar Sesion -->
+      <li class="nav-item">
+        <button class="nav-link text-danger" (click)="cerrarSesion()">
+          <i class="bi bi-box-arrow-left"></i> Cerrar Sesion
+        </button>
+      </li>
+    </ul>
+
+    <!-- Footer Sidebar -->
+    <div class="sidebar-footer">
+      <small class="d-block text-muted">{{ usuarioEmail }}</small>
+      <small class="d-block text-muted">
+        <span class="badge" [ngClass]="usuarioRol === 'admin' ? 'bg-danger' : usuarioRol === 'instructor' ? 'bg-warning' : 'bg-info'">
+          {{ usuarioRol }}
+        </span>
+      </small>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-grow-1 overflow-auto">
+    <!-- Header Top -->
+    <header class="header-top">
+      <button class="btn btn-sm btn-outline-secondary" (click)="toggleSidebar()">
+        <i class="bi bi-list"></i>
+      </button>
+      <h4 class="mb-0">AULAX - Sistema de Gestion de Cursos</h4>
+      <div></div>
+    </header>
+
+    <!-- Contenido -->
+    <div class="contenido">
+      <!-- INICIO -->
+      <div *ngIf="menuActivo === 'inicio'" class="seccion-activa">
+        <div class="card">
+          <div class="card-body text-center">
+            <h3>Bienvenido a AULAX LMS</h3>
+            <p class="text-muted">Sistema de gestion de cursos online</p>
+            <p>
+              <strong>Usuario:</strong> {{ usuarioEmail }}<br>
+              <strong>Rol:</strong> <span class="badge" [ngClass]="usuarioRol === 'admin' ? 'bg-danger' : usuarioRol === 'instructor' ? 'bg-warning' : 'bg-info'">{{ usuarioRol }}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CURSOS -->
+      <div *ngIf="menuActivo === 'cursos'" class="seccion-activa">
+        <app-cursos></app-cursos>
+      </div>
+
+      <!-- LECCIONES -->
+      <div *ngIf="menuActivo === 'lecciones' && puedoCrearCursos()" class="seccion-activa">
+        <app-lecciones></app-lecciones>
+      </div>
+
+      <!-- USUARIOS -->
+      <div *ngIf="menuActivo === 'usuarios' && esAdmin()" class="seccion-activa">
+        <app-usuarios></app-usuarios>
+      </div>
+
+      <!-- PERFIL -->
+      <div *ngIf="menuActivo === 'perfil'" class="seccion-activa">
+        <div class="card">
+          <div class="card-header">
+            <h5>Mi Perfil</h5>
+          </div>
+          <div class="card-body">
+            <p><strong>Email:</strong> {{ usuarioEmail }}</p>
+            <p><strong>Rol:</strong> <span class="badge" [ngClass]="usuarioRol === 'admin' ? 'bg-danger' : usuarioRol === 'instructor' ? 'bg-warning' : 'bg-info'">{{ usuarioRol }}</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

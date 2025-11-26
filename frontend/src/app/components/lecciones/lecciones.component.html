@@ -1,0 +1,135 @@
+<div class="container mt-5">
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <h2>Lecciones</h2>
+    </div>
+  </div>
+
+  <!-- MENSAJES -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="mensaje" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ mensaje }}
+    <button type="button" class="btn-close" (click)="mensaje = ''"></button>
+  </div>
+
+  <!-- SELECTOR DE CURSO PARA INSTRUCTORES -->
+  <div *ngIf="puedoCrearLecciones()" class="mb-4">
+    <div class="row">
+      <div class="col-md-6">
+        <label class="form-label"><strong>Selecciona un Curso</strong></label>
+        <select class="form-control" [(ngModel)]="cursoSeleccionado" (change)="seleccionarCurso(cursoSeleccionado)">
+          <option value="">-- Todos los Cursos --</option>
+          <option *ngFor="let curso of cursos" [value]="curso._id">
+            {{ curso.nombre }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label"></label>
+        <button class="btn btn-primary w-100" (click)="toggleFormulario()">
+          {{ mostrarFormulario ? 'Cancelar' : '+ Nueva Lección' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULARIO PARA CREAR LECCIONES (INSTRUCTOR/ADMIN) -->
+  <div *ngIf="puedoCrearLecciones() && mostrarFormulario" class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">{{ editando ? 'Editar Lección' : 'Nueva Lección' }}</h5>
+      <form (ngSubmit)="crearLeccion()">
+        <div class="mb-3">
+          <label class="form-label">Titulo *</label>
+          <input type="text" class="form-control" [(ngModel)]="nuevoFormulario.titulo" name="titulo" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Contenido *</label>
+          <textarea class="form-control" [(ngModel)]="nuevoFormulario.contenido" name="contenido" rows="5" required></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Curso *</label>
+          <select class="form-control" [(ngModel)]="nuevoFormulario.curso_id" name="curso_id" required>
+            <option value="">Selecciona un curso</option>
+            <option *ngFor="let curso of cursos" [value]="curso._id">
+              {{ curso.nombre }}
+            </option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label">URL de Video</label>
+              <input type="url" class="form-control" [(ngModel)]="nuevoFormulario.video_url" name="video_url">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label">Materiales (enlace)</label>
+              <input type="text" class="form-control" [(ngModel)]="nuevoFormulario.materiales" name="materiales">
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success" [disabled]="cargando">
+          {{ cargando ? 'Guardando...' : (editando ? 'Actualizar Leccion' : 'Crear Leccion') }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CARGANDO -->
+  <div *ngIf="cargando" class="alert alert-info">Cargando lecciones...</div>
+
+  <!-- LISTA DE LECCIONES -->
+  <div class="row">
+    <div class="col-md-12">
+      <div *ngIf="lecciones.length === 0 && !cargando" class="alert alert-info">
+        <span *ngIf="usuarioRol === 'estudiante'">No hay lecciones en este curso</span>
+        <span *ngIf="puedoCrearLecciones()">No hay lecciones. <a href="#" (click)="toggleFormulario(); false">Crea una</a></span>
+      </div>
+
+      <div class="row">
+        <div *ngFor="let leccion of lecciones" class="col-md-6 mb-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">{{ leccion.titulo }}</h5>
+              <p class="card-text">{{ leccion.contenido }}</p>
+              
+              <div class="mb-3">
+                <small class="text-muted">
+                  <strong>Curso:</strong> {{ getNombreCurso(leccion.curso_id) }}<br>
+                  <strong>Duracion:</strong> {{ leccion.duracion_minutos || 5 }} minutos
+                </small>
+              </div>
+
+              <div *ngIf="leccion.video_url" class="mb-2">
+                <a [href]="leccion.video_url" target="_blank" class="btn btn-info btn-sm w-100">
+                  Ver Video
+                </a>
+              </div>
+
+              <div *ngIf="leccion.materiales" class="mb-2">
+                <a [href]="leccion.materiales" target="_blank" class="btn btn-secondary btn-sm w-100">
+                  Descargar Materiales
+                </a>
+              </div>
+
+              <!-- BOTONES SOLO PARA INSTRUCTORES/ADMIN -->
+              <div *ngIf="puedoCrearLecciones()" class="btn-group w-100">
+                <button class="btn btn-warning btn-sm" (click)="editarLeccion(leccion._id)" [disabled]="cargando">
+                  Editar
+                </button>
+                <button class="btn btn-danger btn-sm" (click)="eliminarLeccion(leccion._id)" [disabled]="cargando">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
